@@ -71,6 +71,7 @@ public class LabelBuilder {
                 ZMPrinter finalLsfPrinter = lsfPrinter;
                 if (labels != null) {
                     // 数据填充-labels: varvalue,varname
+                    System.out.println(labels.size());
                     for (int i = 0; i < labels.size(); i++) {
                         if (i == 0 && jsonData.getOperator().contains("preview")) {
                             preview_one = true;
@@ -79,48 +80,49 @@ public class LabelBuilder {
                         try {
                             JSONArray array = label.getJSONArray("lsfFileVarList");
                             setContents(contents, array);
+                            matchObjectList(contents);
+                            operator(jsonData.getOperator(), finalLsfPrinter, labelFormat, contents, clientRemote);
                         } catch (FunctionalException | ConnectException e) {
                             throw new FunctionalException(e.getMessage());
                         } catch (Exception e) {
                             throw new FunctionalException("3007|Json反序列化异常:" + e.getMessage());
                         }
                     }
-                }
-                // 如果是用的LsfFileVarList单张数据
-                if (jsonData.getLsfFileVarList() != null) {
+                } else if (jsonData.getLsfFileVarList() != null) {// 如果是用的LsfFileVarList单张数据
                     if (jsonData.getOperator().contains("preview")) {
                         preview_one = true;
                     }
                     JSONArray array = JSONArray.parseArray(jsonData.getLsfFileVarList().toString());
                     setContents(contents, array);
+                    matchObjectList(contents);
+                    operator(jsonData.getOperator(), finalLsfPrinter, labelFormat, contents, clientRemote);
                 }
-
-                matchObjectList(contents);
-                switch (jsonData.getOperator()) {
-//            case "print":
+//                matchObjectList(contents);
+//                switch (jsonData.getOperator()) {
+//                 /*case "print":
 //                printLabel(printer, label, contents, clientRemote);
 //                break;*/
-                    case "preview0":
-                        if (preview_one) {
-                            preview(finalLsfPrinter, labelFormat, contents, clientRemote, 0);
-                            preview_one = false;
-                        }
-                        break;
-                    case "preview":
-                        if (preview_one) {
-                            preview(finalLsfPrinter, labelFormat, contents, clientRemote, 1);
-                            preview_one = false;
-                        }
-                        break;
-                    case "setting":
-                        throw new FunctionalException("3008|调用LSF模板不能使用Setting");
-                    case "print":
-                    case "batch":
-                        addPrintQueue(finalLsfPrinter, labelFormat, contents, clientRemote);
-                        break;
-                    default:
-                        throw new FunctionalException("3001|未定义的调用方式");
-                }
+//                    case "preview0":
+//                        if (preview_one) {
+//                            preview(finalLsfPrinter, labelFormat, contents, clientRemote, 0);
+//                            preview_one = false;
+//                        }
+//                        break;
+//                    case "preview":
+//                        if (preview_one) {
+//                            preview(finalLsfPrinter, labelFormat, contents, clientRemote, 1);
+//                            preview_one = false;
+//                        }
+//                        break;
+//                    case "setting":
+//                        throw new FunctionalException("3008|调用LSF模板不能使用Setting");
+//                    case "print":
+//                    case "batch":
+//                        addPrintQueue(finalLsfPrinter, labelFormat, contents, clientRemote);
+//                        break;
+//                    default:
+//                        throw new FunctionalException("3001|未定义的调用方式");
+//                }*/
             }
         } else {
             List<ZMLabelobject> labelObjectList = jsonData.getLabelObjectList();
@@ -150,6 +152,34 @@ public class LabelBuilder {
                 default:
                     throw new FunctionalException("3001|未定义的调用方式");
             }
+        }
+    }
+
+    private static void operator(String dataOperator, ZMPrinter printer, ZMLabel labelFormat,  List<ZMLabelobject> contents, String clientRemote){
+        switch (dataOperator) {
+//            case "print":
+//                printLabel(printer, label, contents, clientRemote);
+//                break;*/
+            case "preview0":
+                if (preview_one) {
+                    preview(printer, labelFormat, contents, clientRemote, 0);
+                    preview_one = false;
+                }
+                break;
+            case "preview":
+                if (preview_one) {
+                    preview(printer, labelFormat, contents, clientRemote, 1);
+                    preview_one = false;
+                }
+                break;
+            case "setting":
+                throw new FunctionalException("3008|调用LSF模板不能使用Setting");
+            case "print":
+            case "batch":
+                addPrintQueue(printer, labelFormat, contents, clientRemote);
+                break;
+            default:
+                throw new FunctionalException("3001|未定义的调用方式");
         }
     }
 
@@ -386,6 +416,12 @@ public class LabelBuilder {
         float speed = printer.printSpeed * 25.4f;
         float labelHeight = label.labelheight;
         long printWaiting = (long) (labelHeight / speed * 1000);
+
+        //todo 临时
+        if (printer.printerinterface == PrinterStyle.RFID_USB) {
+            printer.printerinterface = PrinterStyle.USB;
+        }
+
         try {
             byte[] data = printUtility.CreateLabelCommand(printer, label, contents);
             BufferedImage image = printUtility.CreateLabelImage(printer, label, contents, 0);

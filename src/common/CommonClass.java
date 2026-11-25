@@ -17,7 +17,7 @@ public class CommonClass {
     public static PrinterService PARENT_LAYOUT = null;
 
     public static ResourceBundle i18nMessage = ResourceBundle.getBundle("i18n/messages");
-    public static final String SOFT_VERSION = "3.4.3.3 Last-Version";
+    public static final String SOFT_VERSION = "3.4.3.5 Last-Version";
     private static final String configDataDir =
             (System.getProperty("os.name").toLowerCase().contains("windows") ?
                     System.getProperty("user.dir") + FileSystems.getDefault().getSeparator() :
@@ -30,6 +30,8 @@ public class CommonClass {
     public static SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");// 定义日期格式
     public static String localSN = "";
     public static Integer localPort = null;
+    public static final int DEFAULT_LOCK_PORT = 27891;
+    public static int lockPort = DEFAULT_LOCK_PORT;
     public static boolean hideVisible = false;
     public static boolean tray = false;
     public static boolean auto_start = false;

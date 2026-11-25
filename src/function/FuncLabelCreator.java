@@ -55,6 +55,8 @@ public class FuncLabelCreator {
                         if (printerPort == 255) {
                             funcBody.getPrinter().printername = "USB打印机";
                             funcBody.getPrinter().printerinterface = PrinterStyle.USB;
+                            ChannelMap.writeMessageToClient(remoteAddress, "OpenPort:0"); // 必定是0,如果不是会被catch
+                            CommonClass.saveLog("out：OpenPort:0", LogType.ServiceData);
                         }
                     } catch (NumberFormatException e) {
                         funcBody.getPrinter().printername = funcParams[1];//设置打印机驱动名
@@ -623,6 +625,7 @@ public class FuncLabelCreator {
                     if (CommonClass.takeEPC) {
                         msgData = msgData + "||EPC:" + rfidFormatData;
                     }
+                    CommonClass.saveLog(msgData, LogType.ServiceData);
                     ChannelMap.writeMessageToClient(remoteAddress, msgData);
                 } else {
                     throw new FunctionalException("4006|未知异常(函数没有抛出异常但是结果异常),返回值:" + printResult);
@@ -768,7 +771,7 @@ public class FuncLabelCreator {
             case "ZM_GetHFTagData_NET":
             case "ZM_GetHFTagData_USB":
             case "ZM_GetHFTagData": {
-                //socket.send('ZM_GetHFTagData|1|0|0|3|2000');//读取高频标签数据，目前只能读UID
+                //socket.send('ZM_GetHFTagData|1|0|1|3|2000');//读取高频标签数据，目前只能读UID
                 //参数说明：参数1为10位打印机主板序号或者ip（只连接1台打印机可设置为1,如果是网络打印机可以ip）
                 //        参数2为需要操作的标签区域（0为UID，其他不支持）
                 //        参数3为标签协议(1:15693, 2:14443A, 3:NFC / Ultralight)
@@ -859,12 +862,16 @@ public class FuncLabelCreator {
         String message_head = addr.contains(".") ? "PrinterStatus_NET:" : "PrinterStatus_USB:";
         try {
             function.getPrinterStatus(addr);
-            return message_head + 0;
+            String m = message_head + 0;
+            CommonClass.saveLog("out: " + m, LogType.ServiceData);
+            return m;
         } catch (ConnectException e) {
             String catcher = ErrorCatcher.CatchConnectError(e.getMessage());
             if (catcher.startsWith("2")) {
-                return message_head + catcher;
-            } else {
+                String m = message_head + catcher;
+                CommonClass.saveLog("out: " + m, LogType.ServiceData);
+                return m;
+            } else { 
                 throw e;
             }
         }

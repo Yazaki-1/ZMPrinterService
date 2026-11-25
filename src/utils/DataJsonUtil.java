@@ -7,6 +7,7 @@ import common.LogType;
 import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -31,6 +32,8 @@ public class DataJsonUtil {
                 CommonClass.localPort = port;
             else
                 CommonClass.localPort = 1808;
+
+            CommonClass.lockPort = parseLockPort(object);
 
             String sn = object.getString("sn");
             if (sn != null)
@@ -116,9 +119,8 @@ public class DataJsonUtil {
             }
 
         } catch (IOException e) {
-            System.out.println(e.getMessage());
-            CommonClass.saveLog("No data found: " + e.getMessage(), LogType.ErrorData);
             CommonClass.localPort = 1808;
+            CommonClass.lockPort = CommonClass.DEFAULT_LOCK_PORT;
             CommonClass.localSN = "";
             CommonClass.hideVisible = false;
             CommonClass.tray = false;
@@ -131,7 +133,35 @@ public class DataJsonUtil {
             CommonClass.receiveServerPort = 12301;
             CommonClass.usbTimeout = 5000;
             CommonClass.takeEPC = false;
+            if (Files.notExists(Paths.get(dataPath))) {
+                createDefaultConfigFile();
+            }
         }
+    }
+
+    private static void createDefaultConfigFile() {
+        try {
+            Path parent = Paths.get(dataPath).getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            object = new JSONObject();
+            write();
+        }catch (IOException e) {
+            CommonClass.saveLog("生成默认配置失败: " + e.getMessage(), LogType.ErrorData);
+        }
+    }
+
+    private static int parseLockPort(JSONObject object) {
+        try {
+            Integer lockPort = object.getInteger("lock_port");
+            if (lockPort != null && lockPort >=1 && lockPort <= 65535) {
+                return lockPort;
+            }
+        }catch (Exception e) {
+            // no doing something
+        }
+        return CommonClass.DEFAULT_LOCK_PORT;
     }
 
     public static void write() {
@@ -140,6 +170,7 @@ public class DataJsonUtil {
                 object = new JSONObject();
             }
             object.put("port", CommonClass.localPort);
+            object.put("lock_port", CommonClass.lockPort);
             object.put("sn", CommonClass.localSN);
             object.put("hide", CommonClass.hideVisible ? 1 : 0);
             object.put("tray", CommonClass.tray ? 1 : 0);
@@ -148,6 +179,11 @@ public class DataJsonUtil {
             object.put("language", CommonClass.language);
             object.put("receive_ip", CommonClass.receiveServerIp);
             object.put("receive_port", CommonClass.receiveServerPort);
+            object.put("ssl", CommonClass.ssl);
+            object.put("cert_path", CommonClass.certPath);
+            object.put("cert_password", CommonClass.password);
+            object.put("timeout", CommonClass.usbTimeout);
+            object.put("takeEPC", CommonClass.takeEPC);
 
             Files.write(Paths.get(dataPath), object.toJSONString().getBytes());
         } catch (IOException e) {
