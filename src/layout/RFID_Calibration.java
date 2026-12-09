@@ -1406,7 +1406,7 @@ public class RFID_Calibration extends JDialog {
             String wp = "#UM>WP" + String.format("%03d", Integer.parseInt(set_wp_textField.getText())) + "\r\n";
             String dl = "#UM>DL" + Objects.requireNonNull(sensor_level_comboBox.getSelectedItem()) + "\r\n";
             ins += an + wp + dl + "MD\r\n";
-            System.out.println(ins);
+//            System.out.println(ins);
             SaveConfigure saveConfigure = new SaveConfigure(this, ins);
             saveConfigure.setVisible(true);
         });

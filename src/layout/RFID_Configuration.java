@@ -460,7 +460,7 @@ public class RFID_Configuration extends JDialog {
                 List<String> contents = Files.readAllLines(file.toPath());
                 StringBuilder instruct = new StringBuilder();
                 contents.forEach(c -> instruct.append(c).append("\r\n"));
-                System.out.println(instruct);
+//                System.out.println(instruct);
                 try{
                     function.getPrinterStatus(selectPrinter);
 
@@ -523,7 +523,7 @@ public class RFID_Configuration extends JDialog {
                 if (offsetV >= 0) commands += "#UM>MY+" + String.format("%04d", Math.abs(offsetV)) + "\r\n";
                 else commands += "#UM>MY-" + String.format("%04d", Math.abs(offsetV)) + "\r\n";
 
-                System.out.println(commands);
+//                System.out.println(commands);
 
                 try{
                     function.getPrinterStatus(selectPrinter);
@@ -646,7 +646,7 @@ public class RFID_Configuration extends JDialog {
                     function.getPrinterStatus(selectPrinter);
                     String commandString = selectPrinter.contains(".") ? "AL\r\n" : "AD\r\n"; //获取校准曲线的数据
                     String readData = LayoutUtils.getPrinterMessage(addr, commandString.getBytes(StandardCharsets.UTF_8));
-                    System.out.println(readData);
+//                    System.out.println(readData);
                     int adThreshold = -1;//AD阈值
 
                     float labelGapHeightPixel = 0;

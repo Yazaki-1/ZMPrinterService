@@ -575,6 +575,9 @@ public class FuncLabelCreator {
                     message = function.getNameAndSn(CommonClass.localSN);
                 }
                 ChannelMap.writeMessageToClient(remoteAddress, "PrinterInfo:" + message);
+
+                // 有些用户要前缀有PrinterInfo的，有些用户不要
+//                ChannelMap.writeMessageToClient(remoteAddress, message);
                 break;
             }
             // 单张打印

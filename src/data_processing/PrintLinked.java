@@ -121,7 +121,10 @@ public class PrintLinked {
                                 CommonClass.saveAndShow(clientRemote + "    " + message, LogType.ServiceData);
                             } catch (ConnectException e) {
                                 blockingQueue.clear();
-                                ChannelMap.writeMessageToClient(clientRemote, e.getMessage());
+                                String msg = ErrorCatcher.CatchConnectError(e.getMessage());
+                                msg = msg.startsWith("2") ? "PrinterStatus_NET:" + msg : msg;
+                                ChannelMap.writeMessageToClient(clientRemote, msg);
+                                CommonClass.saveAndShow(clientRemote + "    " + msg, LogType.ServiceData);
                             }
                             break;
                         case NET: {
@@ -195,10 +198,10 @@ public class PrintLinked {
         usbConnect.write(serial, data, data.length);
         String readData = usbConnect.read(serial, CommonClass.usbTimeout, 256);
         if (readData.equals("RP")) {
-            System.out.println("打印完成 -> RP");
+//            System.out.println("打印完成 -> RP");
             int rp_status = usbConnect.status(serial);
             if (rp_status != 0) {
-                System.out.println(rp_status);
+//                System.out.println(rp_status);
                 throw new ConnectException(ErrorCatcher.CatchConnectError(rp_status + "|"));
             }
         } else {

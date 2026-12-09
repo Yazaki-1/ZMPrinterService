@@ -71,7 +71,6 @@ public class LabelBuilder {
                 ZMPrinter finalLsfPrinter = lsfPrinter;
                 if (labels != null) {
                     // 数据填充-labels: varvalue,varname
-                    System.out.println(labels.size());
                     for (int i = 0; i < labels.size(); i++) {
                         if (i == 0 && jsonData.getOperator().contains("preview")) {
                             preview_one = true;
@@ -191,7 +190,8 @@ public class LabelBuilder {
                 String var = lsfFileVar.get("lsfFileVar").toString();
                 Map<String, Object> jsonMap = JSONObject.parseObject(var);
                 String k = jsonMap.get("varname").toString();
-                String v = jsonMap.get("varvalue").toString();
+                Object obj_v = jsonMap.get("varvalue");
+                String v = obj_v == null ? "" : obj_v.toString();
                 lsfMaps.put(k, v);
             } else {
                 String k = lsfFileVar.get("varname").toString();

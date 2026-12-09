@@ -389,8 +389,8 @@ public class SettingForm extends JFrame {
                 showErrorMessage(ex.getMessage());
             }
 
-            System.out.println(receiveIpBox.getText());
-            System.out.println(receivePortBox.getText());
+//            System.out.println(receiveIpBox.getText());
+//            System.out.println(receivePortBox.getText());
         });
 
         cancel.addActionListener(e -> setVisible(false));
